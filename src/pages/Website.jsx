@@ -1,0 +1,156 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, MapPin, Menu, ShieldCheck, Smartphone, Wrench, X, Zap } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { brands, services } from '../data/catalog.js';
+import Logo from '../components/Logo.jsx';
+import WhatsAppButton from '../components/WhatsAppButton.jsx';
+
+const PHONE = '917703934588';
+const leadStore = 'mobilebuzz_leads';
+
+function saveLead(lead) {
+  const existing = JSON.parse(localStorage.getItem(leadStore) || '[]');
+  existing.unshift({ ...lead, id: crypto.randomUUID(), createdAt: new Date().toISOString(), source: 'Website' });
+  localStorage.setItem(leadStore, JSON.stringify(existing));
+}
+
+function BookingModal({ open, onClose, preset = {} }) {
+  const [form, setForm] = useState({ name:'', phone:'', brand:preset.brand || '', model:preset.model || '', issue:preset.issue || '', address:'' });
+  useEffect(() => {
+    setForm(f => ({ ...f, brand:preset.brand || f.brand, model:preset.model || f.model, issue:preset.issue || f.issue }));
+  }, [preset.brand, preset.model]);
+  const selectedBrand = brands.find(b => b.name === form.brand);
+  const submit = (e) => {
+    e.preventDefault();
+    saveLead(form);
+    window.location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(`Hi MobileBuzz, please book a repair.\nName: ${form.name}\nPhone: ${form.phone}\nBrand: ${form.brand}\nModel: ${form.model}\nIssue: ${form.issue}\nAddress: ${form.address}`)}`;
+  };
+  return <AnimatePresence>
+    {open && <motion.div className="modal-backdrop" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} onClick={onClose}>
+      <motion.div className="booking-modal" initial={{ y:30, opacity:0, scale:.98 }} animate={{ y:0, opacity:1, scale:1 }} exit={{ y:20, opacity:0 }} onClick={e=>e.stopPropagation()}>
+        <button className="icon-button modal-close" onClick={onClose} aria-label="Close"><X /></button>
+        <span className="eyebrow">BOOK A REPAIR</span><h2>Let’s get your phone<br/><em>back to perfect.</em></h2>
+        <form onSubmit={submit} className="booking-form">
+          <label>Your name<input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Enter your name"/></label>
+          <label>Mobile number<input required pattern="[0-9+ ]{10,15}" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} placeholder="Your contact number"/></label>
+          <div className="form-grid">
+            <label>Brand<select required value={form.brand} onChange={e=>setForm({...form,brand:e.target.value,model:''})}><option value="">Select brand</option>{brands.map(b=><option key={b.key}>{b.name}</option>)}</select></label>
+            <label>Model<select value={form.model} onChange={e=>setForm({...form,model:e.target.value})}><option value="">Select model</option>{(selectedBrand?.models || []).map(m=><option key={m}>{m}</option>)}</select></label>
+          </div>
+          <label>What needs repair?<textarea required rows="2" value={form.issue} onChange={e=>setForm({...form,issue:e.target.value})} placeholder="Tell us what happened"/></label>
+          <label>Service address<input value={form.address} onChange={e=>setForm({...form,address:e.target.value})} placeholder="Your area / full address"/></label>
+          <button className="button button-primary button-full" type="submit">Continue on WhatsApp <ArrowUpRight size={18}/></button>
+          <p className="form-note">Your request is saved in the website CRM demo and WhatsApp opens with your details.</p>
+        </form>
+      </motion.div>
+    </motion.div>}
+  </AnimatePresence>;
+}
+
+export default function Website() {
+  const [booking, setBooking] = useState(false);
+  const [preset, setPreset] = useState({});
+  const [brandFilter, setBrandFilter] = useState('Apple');
+  const [modelSearch, setModelSearch] = useState('');
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-copy > *', { y:35, opacity:0, duration:.85, stagger:.12, ease:'power3.out' });
+      gsap.utils.toArray('.reveal').forEach(el => gsap.from(el, {
+        y:45, opacity:0, duration:.8, ease:'power3.out',
+        scrollTrigger:{ trigger:el, start:'top 88%' }
+      }));
+    });
+    return () => ctx.revert();
+  }, []);
+
+  const currentBrand = brands.find(b => b.name === brandFilter) || brands[0];
+  const filteredModels = useMemo(() => currentBrand.models.filter(m => m.toLowerCase().includes(modelSearch.toLowerCase())), [currentBrand, modelSearch]);
+  const openBooking = (data = {}) => { setPreset(data); setBooking(true); };
+
+  return <>
+    <div className="announcement"><span><Zap size={13}/> DOORSTEP REPAIRS. ZERO HASSLE.</span><span>Call / WhatsApp <a href={`https://wa.me/${PHONE}`}>+91 77039 34588</a></span></div>
+    <header className="site-header">
+      <div className="container nav-wrap">
+        <Logo />
+        <nav className={mobileMenu ? 'nav-links nav-links--open' : 'nav-links'}>
+          <a href="#services" onClick={()=>setMobileMenu(false)}>Services</a><a href="#brands" onClick={()=>setMobileMenu(false)}>Brands</a><a href="#process" onClick={()=>setMobileMenu(false)}>How it works</a><a href="#why-us" onClick={()=>setMobileMenu(false)}>Why MobileBuzz</a>
+        </nav>
+        <button className="button button-primary nav-cta" onClick={()=>openBooking()}>Book a repair <ArrowUpRight size={17}/></button>
+        <button className="icon-button menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu?<X/>:<Menu/>}</button>
+      </div>
+    </header>
+
+    <main>
+      <section className="hero-section">
+        <div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/>
+        <div className="container hero-layout">
+          <div className="hero-copy">
+            <div className="eyebrow eyebrow-light"><span className="eyebrow-dot"/> YOUR PHONE. OUR PRIORITY.</div>
+            <h1>Broken phone?<br/>We bring the <em>fix</em><br/>to your doorstep.</h1>
+            <p className="hero-description">Premium mobile repairs, expert technicians and genuine-quality parts — all without leaving your home.</p>
+            <div className="hero-actions"><button className="button button-yellow" onClick={()=>openBooking()}>Book doorstep repair <ArrowUpRight size={18}/></button><a className="text-link text-link-light" href="#services">Explore services <ArrowRight size={17}/></a></div>
+            <div className="hero-proof"><div className="proof-avatars"><span>MB</span><span>✓</span><span>★</span></div><div><strong>Care that comes to you</strong><small>Simple booking. Skilled repair. Peace of mind.</small></div></div>
+          </div>
+          <div className="hero-visual">
+            <div className="hero-image-frame"><img src="/images/hero-smartphone.jpg" alt="Premium smartphone on a clean desk"/></div>
+            <div className="floating-card floating-card-top"><span className="floating-icon"><ShieldCheck size={19}/></span><div><b>Trusted technicians</b><small>Quality-first repairs</small></div></div>
+            <div className="floating-card floating-card-bottom"><span className="floating-icon floating-icon-yellow"><Clock3 size={19}/></span><div><b>At your convenience</b><small>Doorstep service</small></div></div>
+            <div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/>
+          </div>
+        </div>
+        <div className="hero-bottom-line"><div className="container"><span>REPAIR SMARTER</span><span>LIVE EASIER</span><span>STAY CONNECTED</span></div></div>
+      </section>
+
+      <section className="brand-marquee" aria-label="Supported mobile brands"><div className="marquee-label">WE REPAIR EVERY MAJOR BRAND</div><div className="marquee-track"><div className="marquee-content">{[...brands,...brands].map((b,i)=><span key={`${b.key}-${i}`}>{b.name}</span>)}</div></div></section>
+
+      <section className="section services-section" id="services">
+        <div className="container">
+          <div className="section-heading reveal"><div><span className="eyebrow">WHAT WE FIX</span><h2>One stop for all your<br/><em>phone problems.</em></h2></div><p>From a shattered screen to a battery that won’t last the day, our technicians make repairs feel effortless.</p></div>
+          <div className="service-grid">{services.map((s,i)=><motion.article className="service-card reveal" key={s.name} whileHover={{ y:-7 }} transition={{duration:.2}}><div className="service-top"><span className="service-symbol">{s.icon}</span><span className="service-index">0{i+1}</span></div><h3>{s.name}</h3><p>{s.desc}</p><div className="service-bottom"><span>From <b>₹{s.price.toLocaleString('en-IN')}</b></span><button onClick={()=>openBooking({issue:s.name})} aria-label={`Book ${s.name}`}><ArrowUpRight size={18}/></button></div></motion.article>)}</div>
+        </div>
+      </section>
+
+      <section className="photo-showcase section" aria-label="Mobile repair work">
+        <div className="container">
+          <div className="photo-showcase-heading reveal"><span className="eyebrow">CARE IN EVERY DETAIL</span><h2>Expert hands. <em>Careful repairs.</em></h2><p>From damaged displays to internal components, your device is handled with precision.</p></div>
+          <div className="photo-showcase-grid">
+            <article className="photo-card photo-card-wide reveal"><img src="/images/technician-repair.jpg" alt="Technician carefully repairing a smartphone"/><div><span>01 / EXPERT SERVICE</span><h3>Precision repair, every time.</h3></div></article>
+            <article className="photo-card reveal"><img src="/images/screen-damage.jpg" alt="Smartphone with a cracked display"/><div><span>02 / SCREEN CARE</span><h3>Cracked screen?</h3></div></article>
+            <article className="photo-card reveal"><img src="/images/battery-repair.jpg" alt="Technician replacing a smartphone battery"/><div><span>03 / COMPONENT CARE</span><h3>Battery and hardware repair.</h3></div></article>
+            <article className="photo-card reveal"><img src="/images/back-glass-repair.webp" alt="Technician replacing a smartphone back glass panel"/><div><span>04 / BACK GLASS CARE</span><h3>Rear glass, renewed.</h3></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section className="brand-section section" id="brands">
+        <div className="container">
+          <div className="section-heading reveal"><div><span className="eyebrow">YOUR DEVICE, OUR EXPERTISE</span><h2>All brands. All models.<br/><em>All taken care of.</em></h2></div><p>Choose your brand and find your device. If you don’t see your model, just message us.</p></div>
+          <div className="catalog-layout reveal">
+            <div className="brand-tabs">{brands.map(b=><button key={b.key} className={brandFilter===b.name?'brand-tab active':'brand-tab'} onClick={()=>{setBrandFilter(b.name);setModelSearch('')}}><span>{b.name}</span><ChevronDown size={15}/></button>)}</div>
+            <div className="model-panel"><div className="model-panel-head"><div><span className="eyebrow">SELECT YOUR DEVICE</span><h3>{brandFilter} models</h3></div><span className="model-count">{currentBrand.models.length} models</span></div><input className="model-search" value={modelSearch} onChange={e=>setModelSearch(e.target.value)} placeholder={`Search ${brandFilter} models...`}/><div className="model-list">{filteredModels.slice(0, expanded ? 100 : 12).map(model=><button key={model} className="model-row" onClick={()=>openBooking({brand:brandFilter,model})}><span><Smartphone size={17}/>{model}</span><ArrowUpRight size={16}/></button>)}</div>{filteredModels.length>12&&<button className="show-more" onClick={()=>setExpanded(!expanded)}>{expanded?'Show less':'Show all models'} <ChevronDown size={15}/></button>}{filteredModels.length===0&&<p className="empty-state">No exact match. <button onClick={()=>openBooking({brand:brandFilter})}>Ask us about your model</button></p>}</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="process-section section" id="process">
+        <div className="container process-layout">
+          <div className="process-intro reveal"><span className="eyebrow eyebrow-light">NO STORE VISIT REQUIRED</span><h2>Repair made<br/><em>ridiculously easy.</em></h2><p>We’ve made getting your phone fixed as simple as ordering your favourite meal.</p><button className="button button-yellow" onClick={()=>openBooking()}>Get started <ArrowUpRight size={18}/></button></div>
+          <div className="process-steps">{[{n:'01',title:'Tell us what’s wrong',desc:'Choose your device and share the issue.'},{n:'02',title:'We arrange your visit',desc:'Our team confirms the details and timing.'},{n:'03',title:'Expert repair at your door',desc:'Get your device checked and repaired with care.'}].map((s,i)=><div className="process-step reveal" key={s.n}><span className="step-number">{s.n}</span><div><h3>{s.title}</h3><p>{s.desc}</p></div><Check className="step-check" size={19}/></div>)}</div>
+        </div>
+      </section>
+
+      <section className="why-section section" id="why-us"><div className="container"><div className="section-heading reveal"><div><span className="eyebrow">THE MOBILEBUZZ DIFFERENCE</span><h2>Good repair. Great care.<br/><em>No compromises.</em></h2></div></div><div className="why-grid">{[{icon:<ShieldCheck/>,title:'Repair with confidence',desc:'Clear communication and quality-focused service.'},{icon:<MapPin/>,title:'We come to you',desc:'Get your phone serviced at a place that works for you.'},{icon:<Wrench/>,title:'Skilled hands',desc:'Experienced technicians who treat your device with care.'},{icon:<Zap/>,title:'Less waiting, more living',desc:'A convenient booking experience from the first tap.'}].map((x,i)=><div className="why-item reveal" key={x.title}><span>{x.icon}</span><h3>{x.title}</h3><p>{x.desc}</p></div>)}</div></div></section>
+
+      <section className="cta-section"><div className="container cta-inner reveal"><div><span className="eyebrow eyebrow-light">READY WHEN YOU ARE</span><h2>Your phone deserves<br/>a <em>fresh start.</em></h2></div><button className="button button-yellow" onClick={()=>openBooking()}>Book your repair <ArrowUpRight size={18}/></button></div></section>
+    </main>
+
+    <footer className="site-footer"><div className="container footer-main"><div className="footer-brand"><Logo variant="dark"/><p>Doorstep mobile repair, made simple. Bringing expert care and convenience right to you.</p><a className="footer-phone" href={`https://wa.me/${PHONE}`}>+91 77039 34588 <ArrowUpRight size={15}/></a></div><div className="footer-col"><h4>Explore</h4><a href="#services">Repair services</a><a href="#brands">Supported brands</a><a href="#process">How it works</a></div><div className="footer-col"><h4>Get in touch</h4><a href={`https://wa.me/${PHONE}`}>WhatsApp us</a><a href={`tel:+${PHONE}`}>Call MobileBuzz</a><a href="/admin">CRM login</a></div><div className="footer-note"><span className="eyebrow eyebrow-light">HERE FOR YOUR DEVICE</span><h3>Let’s get<br/>you connected.</h3><button className="footer-book" onClick={()=>openBooking()}>Book a repair <ArrowUpRight size={16}/></button></div></div><div className="container footer-bottom"><Logo variant="dark" compact/><span>© {new Date().getFullYear()} MobileBuzz. All rights reserved.</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}}>Back to top ↑</a></div></footer>
+    <WhatsAppButton/>
+    <BookingModal open={booking} onClose={()=>setBooking(false)} preset={preset}/>
+  </>;
+}
