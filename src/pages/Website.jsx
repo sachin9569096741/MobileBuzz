@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, MapPin, Menu, ShieldCheck, Smartphone, Wrench, X, Zap } from 'lucide-react';
+// import { ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, MapPin, Menu, ShieldCheck, Smartphone, Wrench, X, Zap } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { brands, services } from '../data/catalog.js';
