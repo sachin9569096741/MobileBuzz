@@ -6,6 +6,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { brands, services } from '../data/catalog.js';
 import Logo from '../components/Logo.jsx';
 import WhatsAppButton from '../components/WhatsAppButton.jsx';
+import {
+  ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3,
+  MapPin, Menu, ShieldCheck, Smartphone, Wrench, X, Zap,
+  AlertTriangle, Send
+} from 'lucide-react';
 
 const PHONE = '917703934588';
 const leadStore = 'mobilebuzz_leads';
@@ -15,7 +20,33 @@ function saveLead(lead) {
   existing.unshift({ ...lead, id: crypto.randomUUID(), createdAt: new Date().toISOString(), source: 'Website' });
   localStorage.setItem(leadStore, JSON.stringify(existing));
 }
+const complaintStore = 'mobilebuzz_complaints';
 
+function saveComplaint(complaint) {
+  const existing = JSON.parse(
+    localStorage.getItem(complaintStore) || '[]'
+  );
+
+  const complaintNo =
+    `CMP-${Date.now().toString().slice(-10)}`;
+
+  existing.unshift({
+    ...complaint,
+    id: crypto.randomUUID(),
+    complaintNo,
+    status: 'Open',
+    priority: 'Medium',
+    assignedTo: '',
+    internalNotes: '',
+    resolution: '',
+    createdAt: new Date().toISOString(),
+    source: 'Website'
+  });
+
+  localStorage.setItem(complaintStore, JSON.stringify(existing));
+
+  return complaintNo;
+}
 function BookingModal({ open, onClose, preset = {} }) {
   const [form, setForm] = useState({ name:'', phone:'', brand:preset.brand || '', model:preset.model || '', issue:preset.issue || '', address:'' });
   useEffect(() => {
@@ -49,8 +80,234 @@ function BookingModal({ open, onClose, preset = {} }) {
   </AnimatePresence>;
 }
 
+function ComplaintModal({ open, onClose }) {
+  const [form, setForm] = useState({
+    customer_name: '',
+    phone: '',
+    email: '',
+    category: '',
+    repair_order_no: '',
+    description: ''
+  });
+
+  const [submitted, setSubmitted] = useState('');
+
+  const submit = (e) => {
+    e.preventDefault();
+
+    try {
+      const complaintNo = saveComplaint(form);
+      setSubmitted(complaintNo);
+    } catch {
+      alert('Unable to register complaint. Please try again.');
+    }
+  };
+
+  const close = () => {
+    setForm({
+      customer_name: '',
+      phone: '',
+      email: '',
+      category: '',
+      repair_order_no: '',
+      description: ''
+    });
+    setSubmitted('');
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="modal-backdrop complaint-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={close}
+        >
+          <motion.div
+            className="booking-modal complaint-modal"
+            initial={{ y: 35, opacity: 0, scale: .96 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 20, opacity: 0 }}
+            onClick={e => e.stopPropagation()}
+          >
+            <button
+              className="icon-button modal-close"
+              onClick={close}
+              aria-label="Close complaint form"
+            >
+              <X />
+            </button>
+
+            {submitted ? (
+              <div className="complaint-success">
+                <span className="complaint-success-icon">
+                  <Check size={30} />
+                </span>
+
+                <span className="eyebrow">COMPLAINT REGISTERED</span>
+
+                <h2>We've received<br />
+                  <em>your complaint.</em>
+                </h2>
+
+                <p>
+                  Your complaint has been recorded successfully.
+                  Please save your complaint reference number.
+                </p>
+
+                <div className="complaint-reference">
+                  <small>COMPLAINT REFERENCE</small>
+                  <strong>{submitted}</strong>
+                </div>
+
+                <button
+                  className="button button-yellow button-full"
+                  onClick={close}
+                >
+                  Done <Check size={17} />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="complaint-heading">
+                  <span className="complaint-alert-icon">
+                    <AlertTriangle size={23} />
+                  </span>
+
+                  <span className="eyebrow">CUSTOMER SUPPORT</span>
+
+                  <h2>Register a<br />
+                    <em>Complaint.</em>
+                  </h2>
+
+                  <p>
+                    Something didn't go as expected?
+                    Tell us about it. Our team is here to help.
+                  </p>
+                </div>
+
+                <form
+                  className="booking-form"
+                  onSubmit={submit}
+                >
+                  <label>
+                    Full name *
+                    <input
+                      required
+                      value={form.customer_name}
+                      onChange={e => setForm({
+                        ...form,
+                        customer_name: e.target.value
+                      })}
+                      placeholder="Enter your full name"
+                    />
+                  </label>
+
+                  <label>
+                    Mobile number *
+                    <input
+                      required
+                      type="tel"
+                      pattern="[0-9+ ]{10,15}"
+                      value={form.phone}
+                      onChange={e => setForm({
+                        ...form,
+                        phone: e.target.value
+                      })}
+                      placeholder="Enter your contact number"
+                    />
+                  </label>
+
+                  <label>
+                    Email address
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={e => setForm({
+                        ...form,
+                        email: e.target.value
+                      })}
+                      placeholder="Your email (optional)"
+                    />
+                  </label>
+
+                  <label>
+                    Complaint category *
+                    <select
+                      required
+                      value={form.category}
+                      onChange={e => setForm({
+                        ...form,
+                        category: e.target.value
+                      })}
+                    >
+                      <option value="">Select complaint category</option>
+                      <option>Repair quality issue</option>
+                      <option>Technician behaviour</option>
+                      <option>Delayed repair</option>
+                      <option>Pricing or payment dispute</option>
+                      <option>Device damage during repair</option>
+                      <option>Warranty-related complaint</option>
+                      <option>Pickup and delivery issue</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    Repair order number (optional)
+                    <input
+                      value={form.repair_order_no}
+                      onChange={e => setForm({
+                        ...form,
+                        repair_order_no: e.target.value
+                      })}
+                      placeholder="Enter repair order number"
+                    />
+                  </label>
+
+                  <label>
+                    Describe your complaint *
+                    <textarea
+                      required
+                      rows="4"
+                      minLength={10}
+                      maxLength={2000}
+                      value={form.description}
+                      onChange={e => setForm({
+                        ...form,
+                        description: e.target.value
+                      })}
+                      placeholder="Please explain your issue in detail..."
+                    />
+                  </label>
+
+                  <button
+                    className="button button-yellow button-full"
+                    type="submit"
+                  >
+                    Submit Complaint <Send size={17} />
+                  </button>
+
+                  <p className="form-note">
+                    Your complaint will be recorded for our support team.
+                    We will review your concern.
+                  </p>
+                </form>
+              </>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function Website() {
   const [booking, setBooking] = useState(false);
+  const [complaintOpen, setComplaintOpen] = useState(false);
   const [preset, setPreset] = useState({});
   const [brandFilter, setBrandFilter] = useState('Apple');
   const [modelSearch, setModelSearch] = useState('');
@@ -80,7 +337,22 @@ export default function Website() {
         <nav className={mobileMenu ? 'nav-links nav-links--open' : 'nav-links'}>
           <a href="#services" onClick={()=>setMobileMenu(false)}>Services</a><a href="#brands" onClick={()=>setMobileMenu(false)}>Brands</a><a href="#process" onClick={()=>setMobileMenu(false)}>How it works</a><a href="#why-us" onClick={()=>setMobileMenu(false)}>Why MobileBuzz</a>
         </nav>
-        <button className="button button-primary nav-cta" onClick={()=>openBooking()}>Book a repair <ArrowUpRight size={17}/></button>
+        <div className="header-actions">
+  <button
+    className="complaint-nav-button"
+    onClick={() => setComplaintOpen(true)}
+  >
+    <AlertTriangle size={15} />
+    Register Complaint
+  </button>
+
+  <button
+    className="button button-primary nav-cta"
+    onClick={() => openBooking()}
+  >
+    Book a repair <ArrowUpRight size={17}/>
+  </button>
+</div>
         <button className="icon-button menu-toggle" onClick={()=>setMobileMenu(!mobileMenu)} aria-label="Toggle navigation">{mobileMenu?<X/>:<Menu/>}</button>
       </div>
     </header>
@@ -150,6 +422,18 @@ export default function Website() {
     </main>
 
     <footer className="site-footer"><div className="container footer-main"><div className="footer-brand"><Logo variant="dark"/><p>Doorstep mobile repair, made simple. Bringing expert care and convenience right to you.</p><a className="footer-phone" href={`https://wa.me/${PHONE}`}>+91 77039 34588 <ArrowUpRight size={15}/></a></div><div className="footer-col"><h4>Explore</h4><a href="#services">Repair services</a><a href="#brands">Supported brands</a><a href="#process">How it works</a></div><div className="footer-col"><h4>Get in touch</h4><a href={`https://wa.me/${PHONE}`}>WhatsApp us</a><a href={`tel:+${PHONE}`}>Call MobileBuzz</a><a href="/admin">CRM login</a></div><div className="footer-note"><span className="eyebrow eyebrow-light">HERE FOR YOUR DEVICE</span><h3>Let’s get<br/>you connected.</h3><button className="footer-book" onClick={()=>openBooking()}>Book a repair <ArrowUpRight size={16}/></button></div></div><div className="container footer-bottom"><Logo variant="dark" compact/><span>© {new Date().getFullYear()} MobileBuzz. All rights reserved.</span><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}}>Back to top ↑</a></div></footer>
+    <button
+  className="complaint-float"
+  onClick={() => setComplaintOpen(true)}
+>
+  <AlertTriangle size={19} />
+  <span>Register Complaint</span>
+</button>
+
+<ComplaintModal
+  open={complaintOpen}
+  onClose={() => setComplaintOpen(false)}
+/>
     <WhatsAppButton/>
     <BookingModal open={booking} onClose={()=>setBooking(false)} preset={preset}/>
   </>;
