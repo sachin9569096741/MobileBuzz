@@ -20,33 +20,7 @@ function saveLead(lead) {
   existing.unshift({ ...lead, id: crypto.randomUUID(), createdAt: new Date().toISOString(), source: 'Website' });
   localStorage.setItem(leadStore, JSON.stringify(existing));
 }
-const complaintStore = 'mobilebuzz_complaints';
-
-function saveComplaint(complaint) {
-  const existing = JSON.parse(
-    localStorage.getItem(complaintStore) || '[]'
-  );
-
-  const complaintNo =
-    `CMP-${Date.now().toString().slice(-10)}`;
-
-  existing.unshift({
-    ...complaint,
-    id: crypto.randomUUID(),
-    complaintNo,
-    status: 'Open',
-    priority: 'Medium',
-    assignedTo: '',
-    internalNotes: '',
-    resolution: '',
-    createdAt: new Date().toISOString(),
-    source: 'Website'
-  });
-
-  localStorage.setItem(complaintStore, JSON.stringify(existing));
-
-  return complaintNo;
-}
+const API_BASE = (import.meta.env.VITE_API_URL || "https://mobilebuzz-crm.onrender.com").replace(/\/$/, "");
 function BookingModal({ open, onClose, preset = {} }) {
   const [form, setForm] = useState({ name:'', phone:'', brand:preset.brand || '', model:preset.model || '', issue:preset.issue || '', address:'' });
   useEffect(() => {
@@ -91,15 +65,35 @@ function ComplaintModal({ open, onClose }) {
   });
 
   const [submitted, setSubmitted] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-
+    setSubmitting(true);
+    setSubmitError('');
     try {
-      const complaintNo = saveComplaint(form);
-      setSubmitted(complaintNo);
-    } catch {
-      alert('Unable to register complaint. Please try again.');
+      const response = await fetch(`${API_BASE}/api/complaints/public`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: form.customer_name.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim() || null,
+          category: form.category,
+          repair_order_no: form.repair_order_no.trim() || null,
+          description: form.description.trim()
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(typeof result.detail === 'string' ? result.detail : 'Unable to register complaint.');
+      }
+      setSubmitted(result.complaint_no || 'Registered');
+    } catch (error) {
+      setSubmitError(error.message || 'Unable to register complaint. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -113,6 +107,8 @@ function ComplaintModal({ open, onClose }) {
       description: ''
     });
     setSubmitted('');
+    setSubmitError('');
+    setSubmitting(false);
     onClose();
   };
 
@@ -284,11 +280,13 @@ function ComplaintModal({ open, onClose }) {
                     />
                   </label>
 
+                  {submitError && <p className="form-note" role="alert" style={{ color: '#b42318' }}>{submitError}</p>}
                   <button
                     className="button button-yellow button-full"
                     type="submit"
+                    disabled={submitting}
                   >
-                    Submit Complaint <Send size={17} />
+                    {submitting ? 'Submitting...' : 'Submit Complaint'} <Send size={17} />
                   </button>
 
                   <p className="form-note">
@@ -383,7 +381,56 @@ export default function Website() {
       <section className="section services-section" id="services">
         <div className="container">
           <div className="section-heading reveal"><div><span className="eyebrow">WHAT WE FIX</span><h2>One stop for all your<br/><em>phone problems.</em></h2></div><p>From a shattered screen to a battery that won’t last the day, our technicians make repairs feel effortless.</p></div>
-          <div className="service-grid">{services.map((s,i)=><motion.article className="service-card reveal" key={s.name} whileHover={{ y:-7 }} transition={{duration:.2}}><div className="service-top"><span className="service-symbol">{s.icon}</span><span className="service-index">0{i+1}</span></div><h3>{s.name}</h3><p>{s.desc}</p><div className="service-bottom"><span>From <b>₹{s.price.toLocaleString('en-IN')}</b></span><button onClick={()=>openBooking({issue:s.name})} aria-label={`Book ${s.name}`}><ArrowUpRight size={18}/></button></div></motion.article>)}</div>
+          <div className="service-grid">
+  {services.map((s, i) => {
+    const name = s.name.toLowerCase();
+
+    const serviceImages = [
+      { match: 'screen', image: '/images/screen-damage.jpg' },
+      { match: 'back glass', image: '/images/back-glass-repair.webp' },
+      { match: 'battery', image: '/images/battery-repair.jpg' },
+      { match: 'charging', image: '/images/charging-port-repair.jpg' },
+      { match: 'camera', image: '/images/camera-repair.jpg' },
+      { match: 'speaker', image: '/images/speaker-repair.jpg' },
+      { match: 'water', image: '/images/water-damage-repair.jpg' },
+    ];
+
+    const matchedImage = serviceImages.find(item =>
+      name.includes(item.match)
+    );
+
+    const image = matchedImage?.image || '/images/technician-repair.jpg';
+
+    return (
+      <motion.article
+        className="service-card reveal"
+        key={s.name}
+        whileHover={{ y: -7 }}
+        transition={{ duration: 0.25 }}
+      >
+        <div className="service-image">
+          <img src={image} alt={`${s.name} service`} loading="lazy" />
+          <span className="service-index">0{i + 1}</span>
+        </div>
+
+        <div className="service-content">
+          <h3>{s.name}</h3>
+          <p>{s.desc}</p>
+
+          <div className="service-bottom">
+            <span>From <b>₹{s.price.toLocaleString('en-IN')}</b></span>
+            <button
+              onClick={() => openBooking({ issue: s.name })}
+              aria-label={`Book ${s.name}`}
+            >
+              <ArrowUpRight size={18} />
+            </button>
+          </div>
+        </div>
+      </motion.article>
+    );
+  })}
+</div>
         </div>
       </section>
 

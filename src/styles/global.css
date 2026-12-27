@@ -90,3 +90,259 @@
   font-size: 10px;
   font-weight: 800;
 }
+
+
+/* Register Complaint button */
+.complaint-float {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 50px;
+  background: #f5b82e;
+  color: #101827;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0,0,0,.2);
+}
+
+.complaint-float:hover {
+  transform: translateY(-3px);
+  background: #ffc943;
+}
+
+.complaint-nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 15px;
+  border: 1px solid #dce2eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #101827;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.complaint-nav-button:hover {
+  border-color: #f5b82e;
+  background: #fff9e9;
+}
+
+@media (max-width: 640px) {
+  .complaint-float {
+    left: 12px;
+    bottom: 14px;
+    padding: 11px 15px;
+  }
+}
+
+/* Fix hero section full-width alignment */
+.hero,
+.hero-section,
+.hero-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  left: 0 !important;
+  box-sizing: border-box;
+}
+
+/* Prevent horizontal overflow */
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Responsive hero layout */
+@media (max-width: 768px) {
+  .hero,
+  .hero-section,
+  .hero-wrapper {
+    width: 100% !important;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+/* MOBILEBUZZ — GLOBAL LAYOUT FIX */
+html,
+body,
+#root {
+  width: 100% !important;
+  min-width: 320px;
+  max-width: none !important;
+  min-height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body {
+  display: block !important;
+  overflow-x: hidden;
+}
+
+#root {
+  display: block !important;
+  text-align: left !important;
+}
+
+main,
+.site-header,
+.site-footer,
+.announcement,
+.hero-section,
+.brand-marquee,
+.section,
+.cta-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Keep content centered inside full-width sections */
+.container {
+  width: min(1180px, calc(100% - 48px)) !important;
+  max-width: 1180px !important;
+  margin-inline: auto !important;
+}
+
+/* Align header action buttons */
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.header-actions .complaint-nav-button,
+.header-actions .nav-cta {
+  height: 48px;
+  min-height: 48px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 22px;
+  margin: 0;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.header-actions .complaint-nav-button {
+  border: 1px solid #dce2eb;
+  background: #fff;
+  color: #101827;
+}
+
+.header-actions .nav-cta {
+  border: 1px solid transparent;
+}
+
+.header-actions button svg {
+  flex-shrink: 0;
+}
+
+/* Service cards with photography */
+.service-card {
+  background: #fff;
+  border: 1px solid #e8eaf0;
+  border-radius: 20px;
+  overflow: hidden;
+  transition: box-shadow .3s ease, transform .3s ease;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.service-card:hover {
+  box-shadow: 0 18px 45px rgba(15, 35, 70, .12);
+}
+
+.service-image {
+  height: 210px;
+  position: relative;
+  overflow: hidden;
+  background: #e9edf5;
+}
+
+.service-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .55s ease;
+}
+
+.service-card:hover .service-image img {
+  transform: scale(1.07);
+}
+
+.service-image .service-index {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 7px 11px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.92);
+  color: #193f83;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.service-content {
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.service-content h3 {
+  font-size: 20px;
+  color: #101b2d;
+  margin: 0 0 10px;
+}
+
+.service-content p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #778091;
+  margin: 0 0 25px;
+  min-height: 48px;
+}
+
+.service-content .service-bottom {
+  margin-top: auto;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 600px) {
+  .service-image {
+    height: 190px;
+  }
+
+  .service-content {
+    padding: 18px;
+  }
+}

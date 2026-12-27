@@ -4,7 +4,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Website from './pages/Website.jsx';
-import CRM from './pages/CRM.jsx';
+import CRM from './crm/App.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
