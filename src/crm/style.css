@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
 
 /* =====================================
@@ -9,24 +8,18 @@
   --navy: #091323;
   --navy-light: #101e33;
   --navy-hover: #192d49;
-
   --blue: #2856b5;
   --blue-dark: #20499b;
   --blue-soft: #edf3ff;
-
   --gold: #ffc43d;
   --gold-hover: #f0b52e;
-
   --background: #f5f7fa;
   --surface: #ffffff;
-
   --text: #111b2d;
   --muted: #8290a3;
-
   --border: #e8ecf2;
   --success: #16834a;
   --danger: #c83232;
-
   --radius: 13px;
   --shadow: 0 8px 30px rgba(12, 28, 52, 0.045);
 }
@@ -35,12 +28,27 @@
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
   margin: 0;
+  padding: 0;
+}
+
+body {
   background: var(--background);
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+#root {
+  max-width: none;
+  text-align: left;
 }
 
 button,
@@ -65,17 +73,26 @@ button:disabled {
 ===================================== */
 
 .app {
+  display: block;
+  width: 100%;
   min-height: 100vh;
+  margin: 0;
+  padding: 0;
 }
 
 /* =====================================
    SIDEBAR
 ===================================== */
 
-aside {
+.app > aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 255px;
+  min-width: 255px;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: var(--navy);
   color: white;
   padding: 29px 17px;
@@ -85,13 +102,13 @@ aside {
   border-right: 1px solid rgba(255,255,255,0.04);
 }
 
-aside h2 {
+.app > aside h2 {
   font: 800 22px 'Manrope', sans-serif;
   margin: 0 8px;
   letter-spacing: -0.8px;
 }
 
-aside > p {
+.app > aside > p {
   font-size: 9px;
   letter-spacing: 2px;
   color: #8494ac;
@@ -99,7 +116,7 @@ aside > p {
   font-weight: 700;
 }
 
-aside > button {
+.app > aside > button {
   display: flex;
   align-items: center;
   gap: 13px;
@@ -115,19 +132,19 @@ aside > button {
   font-weight: 600;
 }
 
-aside > button:hover {
+.app > aside > button:hover {
   background: var(--navy-hover);
   color: white;
 }
 
-aside > button.active {
+.app > aside > button.active {
   background: var(--gold);
   color: var(--navy);
   font-weight: 800;
   box-shadow: 0 5px 16px rgba(255,196,61,0.12);
 }
 
-aside footer {
+.app > aside footer {
   margin-top: auto;
   border-top: 1px solid #25344a;
   padding-top: 18px;
@@ -139,7 +156,7 @@ aside footer {
   gap: 10px;
 }
 
-aside footer button {
+.app > aside footer button {
   background: transparent;
   color: white;
   border: 1px solid #34445b;
@@ -152,10 +169,14 @@ aside footer button {
    MAIN CONTENT
 ===================================== */
 
-main {
+.app > main {
+  display: block;
+  width: calc(100% - 255px);
+  min-width: 0;
   margin-left: 255px;
   padding: 32px 40px;
-  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 header {
@@ -241,6 +262,7 @@ h1 {
 }
 
 .stats article {
+  min-width: 0;
   background: white;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -275,6 +297,7 @@ h1 {
 ===================================== */
 
 .box {
+  min-width: 0;
   background: white;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -321,6 +344,7 @@ h1 {
   align-items: center;
   gap: 15px;
   margin-bottom: 21px;
+  min-width: 0;
 }
 
 .bar h3 {
@@ -336,6 +360,8 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .tools label {
@@ -347,12 +373,14 @@ h1 {
   padding: 9px 11px;
   color: var(--muted);
   background: white;
+  min-width: 0;
 }
 
 .tools input {
   border: 0;
   outline: 0;
   width: 155px;
+  min-width: 0;
   color: var(--text);
   font-size: 12px;
 }
@@ -394,7 +422,10 @@ td button:disabled {
 
 .scroll {
   overflow-x: auto;
+  overflow-y: hidden;
   width: 100%;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
@@ -555,6 +586,7 @@ td select {
   border-radius: 15px;
   width: min(490px, 100%);
   max-height: 90vh;
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   box-shadow: 0 25px 80px rgba(0,0,0,0.25);
 }
@@ -604,140 +636,29 @@ td select {
 }
 
 /* =====================================
-   RESPONSIVE TABLET
+   CRM EXTRA LAYOUT SUPPORT
 ===================================== */
-
-@media (max-width: 1150px) {
-  .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  main {
-    padding: 25px;
-  }
-}
-
-/* =====================================
-   RESPONSIVE MOBILE
-===================================== */
-
-@media (max-width: 750px) {
-  aside {
-    width: 68px;
-    padding: 18px 6px;
-  }
-
-  aside h2 {
-    font-size: 0;
-    text-align: center;
-  }
-
-  aside > p {
-    display: none;
-  }
-
-  aside > button {
-    justify-content: center;
-    padding: 13px 5px;
-    font-size: 0;
-  }
-
-  aside footer {
-    flex-direction: column;
-    gap: 8px;
-    font-size: 0;
-  }
-
-  main {
-    margin-left: 68px;
-    padding: 20px 13px;
-  }
-
-  h1 {
-    font-size: 24px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
-  }
-
-  .stats article {
-    padding: 14px;
-  }
-
-  .stats strong {
-    font-size: 21px;
-  }
-
-  .hero {
-    padding: 23px;
-  }
-
-  .hero h2 {
-    font-size: 21px;
-  }
-
-  .bar {
-    display: block;
-  }
-
-  .tools {
-    margin-top: 15px;
-    flex-wrap: wrap;
-  }
-
-  .tools label {
-    flex: 1;
-    min-width: 130px;
-  }
-
-  .tools input {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .box {
-    padding: 15px;
-  }
-}
-
-@media (max-width: 420px) {
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .login form {
-    padding: 26px;
-  }
-}
-
-
-/* FIX: CRM dashboard content alignment */
 
 .crm-shell {
-  display: flex !important;
-  width: 100% !important;
+  display: flex;
+  width: 100%;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
 .crm-sidebar {
-  flex: 0 0 280px;
-  width: 280px;
-  min-width: 280px;
-  position: relative;
-  left: 0;
+  flex: 0 0 255px;
+  width: 255px;
+  min-width: 255px;
 }
 
 .crm-main {
   flex: 1 1 0;
-  width: auto !important;
-  min-width: 0 !important;
-  margin-left: 0 !important;
+  width: auto;
+  min-width: 0;
+  margin-left: 0;
   padding: 32px;
   overflow-x: auto;
-  box-sizing: border-box;
 }
 
 .crm-main > * {
@@ -747,209 +668,46 @@ td select {
 
 .crm-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-  width: 100%;
-}
-
-@media (max-width: 900px) {
-  .crm-sidebar {
-    flex-basis: 220px;
-    width: 220px;
-    min-width: 220px;
-  }
-
-  .crm-main {
-    padding: 20px;
-  }
-
-  .crm-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* MOBILEBUZZ CRM — ROOT LAYOUT FIX */
-
-html,
-body,
-#root {
-  width: 100%;
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-#root {
-  max-width: none !important;
-  text-align: left !important;
-}
-
-.app {
-  width: 100% !important;
-  max-width: none !important;
-  min-height: 100vh;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.app > main {
-  display: block;
-  width: auto;
-  min-width: 0;
-  margin-left: 255px;
-  padding: 32px 40px;
-  box-sizing: border-box;
-}
-
-.app > aside {
-  position: fixed;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 255px;
-  z-index: 20;
-}
-
-@media (max-width: 750px) {
-  .app > main {
-    margin-left: 68px;
-    padding: 20px 13px;
-  }
-}/* Correct CRM sidebar and content positioning */
-#root .app main {
-  position: relative !important;
-  margin-left: 255px !important;
-  width: calc(100% - 255px) !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  padding: 32px !important;
-}
-
-#root .app aside {
-  position: fixed !important;
-  left: 0 !important;
-  top: 0 !important;
-  bottom: 0 !important;
-  width: 255px !important;
-  box-sizing: border-box !important;
-}
-
-@media (max-width: 750px) {
-  #root .app main {
-    margin-left: 68px !important;
-    width: calc(100% - 68px) !important;
-    padding: 16px !important;
-  }
-}
-
-
-/* ==========================================
-   MOBILEBUZZ CRM RESPONSIVE FIX
-========================================== */
-
-html,
-body,
-#root {
-  width: 100%;
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0;
-}
-
-#root {
-  max-width: none;
-  padding: 0;
-  text-align: left;
-}
-
-.app {
-  width: 100%;
-  min-height: 100vh;
-}
-
-/* Sidebar */
-
-.app > aside {
-  width: 255px;
-  min-width: 255px;
-  height: 100dvh;
-  overflow-y: auto;
-}
-
-/* Main content */
-
-.app > main {
-  width: auto;
-  min-width: 0;
-  margin-left: 255px;
-  padding: 32px clamp(18px, 3vw, 40px);
-}
-
-/* Dashboard statistics */
-
-.stats,
-.crm-stats {
-  display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
+  width: 100%;
 }
 
-.stats article,
 .crm-stats > div {
   min-width: 0;
 }
 
-/* Toolbar */
-
-.bar,
-.tools,
 .crm-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
-.tools {
-  flex-wrap: wrap;
-}
-
-.tools label,
-.tools input {
-  min-width: 0;
-}
-
-/* Tables */
-
-.scroll,
 .crm-table-wrap {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-table,
 .crm-table {
   min-width: 680px;
 }
 
-/* Modals */
-
-.overlay,
-.modal-backdrop {
-  padding: 12px;
+.crm-panel {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 23px;
+  box-shadow: var(--shadow);
 }
 
-.modal,
-.booking-modal {
-  width: min(100%, 490px);
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
-}
-
-/* ==========================================
-   TABLET
-========================================== */
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
 
 @media (max-width: 1100px) {
-
   .stats,
   .crm-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -959,16 +717,16 @@ table,
     padding: 26px 22px;
   }
 
+  .crm-main {
+    padding: 22px;
+  }
 }
 
-/* ==========================================
-   MOBILE
-========================================== */
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
 
 @media (max-width: 750px) {
-
-  /* Sidebar */
-
   .app > aside {
     width: 68px;
     min-width: 68px;
@@ -1003,11 +761,9 @@ table,
     font-size: 0;
   }
 
-  /* Main content */
-
   .app > main {
-    margin-left: 68px;
     width: calc(100% - 68px);
+    margin-left: 68px;
     padding: 22px 14px;
   }
 
@@ -1021,8 +777,6 @@ table,
     font-size: clamp(21px, 5vw, 27px);
   }
 
-  /* Hero */
-
   .hero {
     padding: 22px 18px;
   }
@@ -1030,8 +784,6 @@ table,
   .hero h2 {
     font-size: 21px;
   }
-
-  /* Stats */
 
   .stats,
   .crm-stats {
@@ -1050,8 +802,6 @@ table,
     font-size: clamp(18px, 5vw, 24px);
     overflow-wrap: anywhere;
   }
-
-  /* Toolbar */
 
   .bar {
     display: flex;
@@ -1073,8 +823,6 @@ table,
     flex: 1 1 auto;
   }
 
-  /* Panels */
-
   .box,
   .crm-panel {
     padding: 15px;
@@ -1095,17 +843,11 @@ table,
     font-size: 10px;
   }
 
-  /* CRM toolbar */
-
   .crm-toolbar {
     flex-wrap: wrap;
   }
 
-  .crm-search {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
+  .crm-search,
   .crm-filter {
     flex: 1 1 100%;
     min-width: 0;
@@ -1115,21 +857,17 @@ table,
     flex: 1;
   }
 
-  /* Login */
-
   .login form {
     width: min(100%, 410px);
     padding: 26px 20px;
   }
-
 }
 
-/* ==========================================
+/* =====================================
    SMALL MOBILE
-========================================== */
+===================================== */
 
 @media (max-width: 420px) {
-
   .app > main {
     padding: 18px 10px;
   }
@@ -1159,4 +897,7 @@ table,
     padding: 22px 16px;
   }
 
+  .login form {
+    padding: 24px 18px;
+  }
 }
