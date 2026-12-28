@@ -841,3 +841,322 @@ body,
     padding: 16px !important;
   }
 }
+
+
+/* ==========================================
+   MOBILEBUZZ CRM RESPONSIVE FIX
+========================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+#root {
+  max-width: none;
+  padding: 0;
+  text-align: left;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+
+.app > aside {
+  width: 255px;
+  min-width: 255px;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+/* Main content */
+
+.app > main {
+  width: auto;
+  min-width: 0;
+  margin-left: 255px;
+  padding: 32px clamp(18px, 3vw, 40px);
+}
+
+/* Dashboard statistics */
+
+.stats,
+.crm-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.stats article,
+.crm-stats > div {
+  min-width: 0;
+}
+
+/* Toolbar */
+
+.bar,
+.tools,
+.crm-toolbar {
+  min-width: 0;
+}
+
+.tools {
+  flex-wrap: wrap;
+}
+
+.tools label,
+.tools input {
+  min-width: 0;
+}
+
+/* Tables */
+
+.scroll,
+.crm-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+table,
+.crm-table {
+  min-width: 680px;
+}
+
+/* Modals */
+
+.overlay,
+.modal-backdrop {
+  padding: 12px;
+}
+
+.modal,
+.booking-modal {
+  width: min(100%, 490px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 1100px) {
+
+  .stats,
+  .crm-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app > main {
+    padding: 26px 22px;
+  }
+
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 750px) {
+
+  /* Sidebar */
+
+  .app > aside {
+    width: 68px;
+    min-width: 68px;
+    padding: 16px 6px;
+  }
+
+  .app > aside h2 {
+    font-size: 0;
+    margin: 0;
+    text-align: center;
+  }
+
+  .app > aside > p {
+    display: none;
+  }
+
+  .app > aside > button {
+    justify-content: center;
+    gap: 0;
+    padding: 13px 4px;
+    font-size: 0;
+  }
+
+  .app > aside > button svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+  }
+
+  .app > aside footer {
+    flex-direction: column;
+    font-size: 0;
+  }
+
+  /* Main content */
+
+  .app > main {
+    margin-left: 68px;
+    width: calc(100% - 68px);
+    padding: 22px 14px;
+  }
+
+  header {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: clamp(21px, 5vw, 27px);
+  }
+
+  /* Hero */
+
+  .hero {
+    padding: 22px 18px;
+  }
+
+  .hero h2 {
+    font-size: 21px;
+  }
+
+  /* Stats */
+
+  .stats,
+  .crm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stats article,
+  .crm-stats > div {
+    padding: 13px;
+    min-width: 0;
+  }
+
+  .stats strong,
+  .crm-stats strong {
+    font-size: clamp(18px, 5vw, 24px);
+    overflow-wrap: anywhere;
+  }
+
+  /* Toolbar */
+
+  .bar {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tools {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .tools label {
+    flex: 1 1 100%;
+  }
+
+  .tools button {
+    flex: 1 1 auto;
+  }
+
+  /* Panels */
+
+  .box,
+  .crm-panel {
+    padding: 15px;
+  }
+
+  .crm-topbar {
+    gap: 12px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .crm-topbar h1 {
+    font-size: 22px;
+  }
+
+  .crm-topbar .button {
+    padding: 11px;
+    font-size: 10px;
+  }
+
+  /* CRM toolbar */
+
+  .crm-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .crm-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .crm-filter {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .crm-filter select {
+    flex: 1;
+  }
+
+  /* Login */
+
+  .login form {
+    width: min(100%, 410px);
+    padding: 26px 20px;
+  }
+
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 420px) {
+
+  .app > main {
+    padding: 18px 10px;
+  }
+
+  .stats,
+  .crm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stats article,
+  .crm-stats > div {
+    padding: 11px;
+  }
+
+  .stats small,
+  .crm-stats span,
+  .crm-stats small {
+    font-size: 9px;
+  }
+
+  .hero h2 {
+    font-size: 19px;
+  }
+
+  .modal {
+    padding: 22px 16px;
+  }
+
+}
