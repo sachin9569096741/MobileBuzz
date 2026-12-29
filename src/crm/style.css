@@ -901,3 +901,36 @@ td select {
     padding: 24px 18px;
   }
 }
+
+.call-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 17px;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #fff;
+  border: 1px solid #16a34a;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.call-nav-button:hover {
+  background: #15803d;
+  border-color: #15803d;
+  transform: translateY(-2px);
+}
+
+.call-nav-button svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 750px) {
+  .call-nav-button {
+    padding: 10px 12px;
+  }
+}

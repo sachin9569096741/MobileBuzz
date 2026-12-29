@@ -9,7 +9,7 @@ import WhatsAppButton from '../components/WhatsAppButton.jsx';
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3,
   MapPin, Menu, ShieldCheck, Smartphone, Wrench, X, Zap,
-  AlertTriangle, Send
+  AlertTriangle, Send, Phone
 } from 'lucide-react';
 
 const PHONE = '917703934588';
@@ -336,6 +336,14 @@ export default function Website() {
           <a href="#services" onClick={()=>setMobileMenu(false)}>Services</a><a href="#brands" onClick={()=>setMobileMenu(false)}>Brands</a><a href="#process" onClick={()=>setMobileMenu(false)}>How it works</a><a href="#why-us" onClick={()=>setMobileMenu(false)}>Why MobileBuzz</a>
         </nav>
         <div className="header-actions">
+          <a
+            href={`tel:+${PHONE}`}
+            className="button call-nav-button"
+          >
+            <Phone size={16} />
+            Call Now
+          </a>
+  
   <button
     className="complaint-nav-button"
     onClick={() => setComplaintOpen(true)}
