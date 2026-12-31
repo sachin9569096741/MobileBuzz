@@ -2624,3 +2624,65 @@ img {
     padding: 22px 16px;
   }
 }
+
+
+
+/* ==========================================
+   DELHI NCR SERVICE AREA
+========================================== */
+
+.service-area-section {
+  position: relative;
+  overflow: hidden;
+}
+
+.service-area-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 38px;
+}
+
+.service-area-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 20px 22px;
+  border: 1px solid rgba(20, 32, 50, 0.12);
+  border-radius: 14px;
+  background: #fff;
+  color: #101827;
+  font-weight: 600;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.service-area-card svg {
+  flex-shrink: 0;
+  color: #2456ad;
+}
+
+.service-area-card:hover {
+  transform: translateY(-4px);
+  border-color: #2456ad;
+}
+
+@media (max-width: 768px) {
+  .service-area-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .service-area-card {
+    padding: 16px 12px;
+    min-height: 68px;
+    font-size: 13px;
+    gap: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .service-area-grid {
+    grid-template-columns: 1fr;
+  }
+}
